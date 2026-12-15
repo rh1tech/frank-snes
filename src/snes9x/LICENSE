@@ -1,0 +1,44 @@
+Snes9x - the licence of the files in this folder (src/snes9x/)
+
+frank-snes as a whole is GPL-3.0-or-later (../../LICENSE); the Snes9x core
+here keeps its own licence, which takes precedence for these files and
+restricts commercial use. As murmsnes (frank-snes v1) reproduced it:
+
+The SNES emulation core is based on Snes9x, which has its own license that
+restricts commercial use. The Snes9x license applies to all files under
+src/snes9x/ and takes precedence over the GPL-3.0 for those files.
+
+The full Snes9x license is reproduced below:
+
+  Snes9x - Portable Super Nintendo Entertainment System (TM) emulator.
+
+  (c) Copyright 1996 - 2002  Gary Henderson (gary.henderson@ntlworld.com),
+                              Jerremy Koot (jkoot@snes9x.com)
+  (c) Copyright 2002 - 2004  Matthew Kendora
+  (c) Copyright 2002 - 2005  Peter Bortas (peter@bortas.org)
+  (c) Copyright 2004 - 2005  Joel Yliluoma (http://iki.fi/bisqwit/)
+  (c) Copyright 2001 - 2006  John Weidman (jweidman@slip.net)
+  (c) Copyright 2002 - 2006  funkyass (funkyass@spam.shaw.ca),
+                              Kris Bleakley (codeviolation@hotmail.com)
+  (c) Copyright 2002 - 2010  Brad Jorsch (anomie@users.sourceforge.net),
+                              Nach (n-a-c-h@users.sourceforge.net),
+                              zones (kasumitokoduck@yahoo.com)
+  (c) Copyright 2006 - 2007  nitsuja
+  (c) Copyright 2009 - 2010  BearOso, OV2
+  (c) Copyright 2010 - 2016  Daniel De Matteis
+
+  Permission to use, copy, modify and/or distribute Snes9x in both binary
+  and source form, for non-commercial purposes, is hereby granted without
+  fee, providing that this license information and copyright notice appear
+  with all copies and any derived work.
+
+  This software is provided 'as-is', without any express or implied
+  warranty. In no event shall the authors be held liable for any damages
+  arising from the use of this software or it's derivatives.
+
+  Snes9x is freeware for PERSONAL USE only. Commercial users should
+  seek permission of the copyright holders first. Commercial use includes,
+  but is not limited to, charging money for Snes9x or software derived from
+  Snes9x, including Snes9x or derivatives in commercial game bundles, and/or
+  using Snes9x as a promotion for your commercial product.
+
