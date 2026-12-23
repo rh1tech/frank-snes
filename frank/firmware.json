@@ -1,0 +1,99 @@
+{
+  "$schema": "https://raw.githubusercontent.com/rh1tech/frank-firmware/main/schema/firmware.schema.json",
+  "schema": 1,
+  "slug": "frank-snes",
+  "name": "frank-snes",
+  "category": "console",
+  "authors": [
+    "Mikhail Matveev",
+    "Snes9x",
+    "xrip"
+  ],
+  "psram": "required",
+  "audio": [
+    "I2S"
+  ],
+  "text": {
+    "en": {
+      "excerpt": "Plays Super Nintendo and Super Famicom games from the SD card.",
+      "summary": "Plays Super Nintendo and Super Famicom games from the SD card. Based on Snes9x.",
+      "history": "Nintendo released the Super Famicom in 1990 in Japan, with the Super NES reaching North America in 1991 and Europe in 1992. It carried the company through the 16-bit war against the Sega Genesis, sold close to 50 million units, and shipped the games most people still cite when they talk about the golden age of console design — Super Mario World, A Link to the Past, Chrono Trigger, Super Metroid, Final Fantasy VI. frank-snes is a Snes9x port to the RP2350, with the cartridge ROM and SRAM mapped through PSRAM.",
+      "highlights": [
+        "640×480 HDMI output, doubled from native SNES resolution.",
+        "I2S audio (SPC700 + DSP via Snes9x).",
+        "NES and SNES gamepads direct, USB HID and XInput controllers, SNES Mouse over PS/2 or USB.",
+        "Configurable frameskip, layer toggles, and CRT scanlines.",
+        "Six-slot save states; SuperFX, C4, OBC1, S-RTC compiled in."
+      ]
+    },
+    "ru": {
+      "excerpt": "Запускает игры Super Nintendo и Super Famicom с SD-карты.",
+      "summary": "Запускает игры Super Nintendo и Super Famicom с SD-карты. В основе Snes9x.",
+      "history": "Super Famicom была выпущена в Японии в 1990 году; в Северной Америке консоль появилась в 1991 году под названием Super NES, а в Европе — в 1992 году. Платформа стала ключевой для Nintendo в эпоху 16-битных консолей и противостояния с Sega Genesis: общий тираж приблизился к 50 миллионам экземпляров. Именно на ней вышел ряд игр, считающихся образцами жанра, в том числе Super Mario World, A Link to the Past, Chrono Trigger, Super Metroid и Final Fantasy VI. frank-snes — порт Snes9x под RP2350; ROM и SRAM картриджа размещены в PSRAM.",
+      "highlights": [
+        "Вывод изображения HDMI 640×480 (удвоенное нативное разрешение SNES).",
+        "Звук по I2S (SPC700 и DSP в составе Snes9x).",
+        "Поддержка NES- и SNES-геймпадов напрямую, USB HID- и XInput-контроллеров, SNES Mouse через PS/2 или USB.",
+        "Настройки frameskip, отключения слоёв и режим CRT-скан-линий.",
+        "Шесть слотов сохранений; включены SuperFX, C4, OBC1, S-RTC."
+      ]
+    },
+    "uk": {
+      "excerpt": "Запускає ігри Super Nintendo та Super Famicom із SD-картки.",
+      "summary": "Запускає ігри Super Nintendo та Super Famicom із SD-картки. В основі Snes9x.",
+      "history": "Super Famicom була випущена в Японії 1990 року; в Північній Америці консоль з’явилася 1991 року під назвою Super NES, а в Європі — 1992 року. Платформа стала ключовою для Nintendo в епоху 16-бітних консолей та протистояння з Sega Genesis: загальний наклад наблизився до 50 мільйонів екземплярів. Саме на ній вийшла низка ігор, що вважаються зразками жанру, зокрема Super Mario World, A Link to the Past, Chrono Trigger, Super Metroid та Final Fantasy VI. frank-snes — порт Snes9x під RP2350; ROM та SRAM картриджа розміщено в PSRAM.",
+      "highlights": [
+        "Виведення зображення HDMI 640×480 (подвоєна нативна роздільна здатність SNES).",
+        "Звук по I2S (SPC700 та DSP у складі Snes9x).",
+        "Підтримка NES- та SNES-геймпадів напряму, USB HID- та XInput-контролерів, SNES Mouse через PS/2 або USB.",
+        "Налаштування frameskip, вимкнення шарів та режим CRT-скан-ліній.",
+        "Шість слотів збережень; увімкнено SuperFX, C4, OBC1, S-RTC."
+      ]
+    },
+    "be": {
+      "excerpt": "Запускае гульні Super Nintendo і Super Famicom з SD-карткі.",
+      "summary": "Запускае гульні Super Nintendo і Super Famicom з SD-карткі. У аснове Snes9x.",
+      "history": "Super Famicom была выпушчана ў Японіі ў 1990 годзе; у Паўночнай Амерыцы кансоль з’явілася ў 1991 годзе пад назвай Super NES, а ў Еўропе — у 1992 годзе. Платформа стала ключавой для Nintendo ў эпоху 16-бітных кансоляў і супрацьстаяння з Sega Genesis: агульны наклад наблізіўся да 50 мільёнаў экзэмпляраў. Менавіта на ёй выйшаў шэраг гульняў, якія лічацца ўзорамі жанру, у тым ліку Super Mario World, A Link to the Past, Chrono Trigger, Super Metroid і Final Fantasy VI. frank-snes — порт Snes9x пад RP2350; ROM і SRAM картрыджа размешчаны ў PSRAM.",
+      "highlights": [
+        "Вывад выявы HDMI 640×480 (падвоенае натыўнае разрозненне SNES).",
+        "Гук па I2S (SPC700 і DSP у складзе Snes9x).",
+        "Падтрымка NES- і SNES-геймпадаў напрамую, USB HID- і XInput-кантролераў, SNES Mouse праз PS/2 або USB.",
+        "Налады frameskip, адключэння слаёў і рэжым CRT-скан-ліній.",
+        "Шэсць слотаў захаванняў; уключаны SuperFX, C4, OBC1, S-RTC."
+      ]
+    },
+    "de": {
+      "excerpt": "Spielt Super-Nintendo- und Super-Famicom-Spiele von der SD-Karte.",
+      "summary": "Spielt Super-Nintendo- und Super-Famicom-Spiele von der SD-Karte. Basiert auf Snes9x.",
+      "history": "Nintendo brachte 1990 in Japan das Super Famicom auf den Markt; in Nordamerika folgte 1991 das Super NES, in Europa 1992. Die Plattform trug das Unternehmen durch den 16-Bit-Krieg gegen das Sega Genesis, verkaufte sich knapp 50 Millionen Mal und veröffentlichte viele jener Titel, die heute als Höhepunkt des Konsolendesigns gelten — Super Mario World, A Link to the Past, Chrono Trigger, Super Metroid, Final Fantasy VI. frank-snes ist ein Snes9x-Port auf den RP2350, bei dem ROM und Cartridge-SRAM über PSRAM abgebildet werden.",
+      "highlights": [
+        "HDMI-Ausgabe in 640×480 — verdoppelte native SNES-Auflösung.",
+        "I2S-Audio (SPC700 + DSP via Snes9x).",
+        "NES- und SNES-Gamepads direkt, USB-HID- und XInput-Controller, SNES-Mouse über PS/2 oder USB.",
+        "Konfigurierbarer Frameskip, Layer-Toggles und CRT-Scanlines.",
+        "Sechs Speicherstand-Slots; SuperFX, C4, OBC1, S-RTC einkompiliert."
+      ]
+    }
+  },
+  "screenshots": [
+    "screens/screen1.png",
+    "screens/screen2.png",
+    "screens/screen3.png",
+    "screens/screen4.png"
+  ],
+  "entries": [
+    {
+      "id": "snes",
+      "title": "SNES",
+      "description": "A Super Nintendo on Snes9x, with SuperFX and C4 chips, save states and the mouse. A ROM browser with cover art.",
+      "controls": "SNES/NES/USB pad or keyboard (arrows, X, Z, S, A). Select+Start+A or F12: settings.",
+      "cover": "cover.png",
+      "coverCredit": {
+        "source": "[File:SNES-Mod1-Console-Set.png](https://commons.wikimedia.org/wiki/File:SNES-Mod1-Console-Set.png)",
+        "author": "Evan-Amos",
+        "licence": "CC BY-SA 3.0",
+        "notes": "mkcover cutout (PNG alpha); controller cable removed, controller stacked below console. PNG file page says CC BY-SA 3.0 (the JPG of the same photo is PD)"
+      }
+    }
+  ]
+}
