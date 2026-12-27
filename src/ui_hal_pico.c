@@ -26,7 +26,7 @@ void ui_hal_wait_vblank(void) {
 }
 
 void ui_hal_palette(const uint32_t *rgb) {
-    static uint8_t pal[256][3];
+    static uint8_t pal[256][3] __attribute__((section(".psram_bss")));
     for (int i = 0; i < 256; i++) {
         pal[i][0] = (uint8_t)(rgb[i] >> 16);
         pal[i][1] = (uint8_t)(rgb[i] >> 8);

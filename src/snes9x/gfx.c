@@ -29,7 +29,7 @@ void S9xHostRenderBegin(void);
 /* Graphics pipeline hot path — S9xUpdateScreen, RenderScreen, DrawBackground
  * and friends are called every rendered frame. Place in SRAM. */
 #ifdef PICO_ON_DEVICE
-#define GFX_HOT __attribute__((hot, section(".time_critical.gfx")))
+#define GFX_HOT __attribute__((hot, section(".emu_text.gfx")))
 #else
 #define GFX_HOT
 #endif

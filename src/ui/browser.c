@@ -171,7 +171,7 @@ static void crumbs(char *out, size_t n) {
 /* ---- the chosen entry's details ---- */
 
 static art_t *art;            /* PSRAM */
-static rom_info_t info;
+static rom_info_t info __attribute__((section(".psram_bss")));
 static bool have_art;
 
 static void load_detail(int i) {

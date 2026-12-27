@@ -14,26 +14,28 @@ games on an SD card. The board code is
 frank-snes v2 is a rewrite of the firmware around the same emulation core; v1
 (murmsnes) is kept on the `v1-archive` branch, with its releases.
 
-Images are `<target>_frank-snes_A_BB.uf2`. "Tested": run on the board, the others built
+Images are `<target>_frank-snes_A_BB.uf2` for HDMI, `<target>_frank-snes_vga_A_BB.uf2` and
+`<target>_frank-snes_composite_A_BB.uf2` for the other outputs. "Tested": run on the board, the others built
 from this repository only.
 
-| Board | Target | HDMI | Status |
+| Board | Target | Outputs | Status |
 |---|---|---|---|
-| FRANK M2 (Murmulator 2.0 pinout), FRANK PGA | `M2` | HSTX | tested |
-| Murmulator 1.x with a Pico 2 | `M1` | PIO | builds; the menus need 24 KB of SRAM for PIO HDMI's 640x480, not lent yet |
-| Waveshare RP2350-PiZero | `Z0` | PIO | builds; the menus need 24 KB of SRAM for PIO HDMI's 640x480, not lent yet |
-| Olimex PICO-PC with a Pico 2 | `PC` | HSTX | builds, not run yet |
-| Olimex RP2350pc | `OL` | HSTX | builds, not run yet |
-| FRANK Next rev A / rev B | `NA, NB` | HSTX | does not fit SRAM yet (3 KB over); the master alone, the sound slave not ported yet |
-| FRANK Z0 | `FZ` | HSTX | does not fit SRAM yet |
-| FRANK Nano | `FN` | HSTX | does not fit SRAM yet |
-| Adafruit Fruit Jam | `AF` | HSTX | does not fit SRAM yet |
+| FRANK M2 (Murmulator 2.0 pinout), FRANK PGA rev A | `M2` | HDMI, VGA, composite | HDMI tested; the others build |
+| FRANK PGA rev B | `PB` | HDMI, VGA | builds, not run yet |
+| Murmulator 1.x with a Pico 2 | `M1` | HDMI (PIO), VGA, composite | builds, not run yet |
+| Waveshare RP2350-PiZero | `Z0` | HDMI (PIO) | tested |
+| Olimex PICO-PC with a Pico 2 | `OP` (was `PC`) | HDMI, VGA | builds, not run yet |
+| Olimex RP2350pc | `OL` | HDMI | builds, not run yet |
+| FRANK Next rev A / rev B | `NA`, `NB` | HDMI | builds, not run yet; the master alone, the sound slave not ported yet |
+| FRANK Z0 | `FZ` | HDMI | builds, not run yet |
+| FRANK Nano | `FN` | HDMI | builds, not run yet |
+| Adafruit Fruit Jam | `AF` | | does not fit SRAM yet (6 KB over): no image |
 
 | | |
 |---|---|
 | CPU | RP2350 at 504 MHz (1.65 V), both cores |
 | Memory | 520 KB SRAM, 8 MB PSRAM (the ROM, the SNES's RAM and VRAM), 16 MB flash; the M2's PSRAM at 168 MHz, flash 126 MHz |
-| Video | the SNES's 256×224 picture, 8-bit paletted, in the middle of 320×240 shown 2×2 at 640×480@60; the menus in 640×480 |
+| Video | the SNES's 256×224 picture, 8-bit paletted, stretched to the width of 320×240 (4:3, no bars at the sides) shown 2×2 at 640×480@60; the menus in 640×480 |
 | Sound | the S-DSP's eight voices mixed at 32040 Hz, resampled to 44.1 kHz for HDMI or the board's DAC (I2S, a codec, PWM) |
 | Input | NES and SNES pads, USB pads (up to 4) and keyboards, PS/2 keyboards, a USB mouse (a PS/2 one too in a build with the console on USB) as the SNES mouse |
 | Data | `.sfc` `.smc` `.fig` `.swc` up to 6 MB in `/snes/` on a FAT32/exFAT card |
@@ -46,10 +48,17 @@ screen (`~C stat`):
 | Mortal Kombat (USA), the shrine | 60.0 of 60 |
 | Mortal Kombat 3 (Europe), the subway | 49.5 of 50 |
 
+<p align="center">
+  <img src="screenshots/welcome.png" width="45%" alt="The welcome screen" />
+  <img src="screenshots/settings.png" width="45%" alt="The settings" />
+</p>
+
 ## Installing
 
 1. Copy `sdcard/` to the root of the card (`release/sdcard_A_BB.zip` of a
-   release has it, the box art included) and your games into `/snes`.
+   release has it) and your games into `/snes`. Box art is not included:
+   `tools/mkmeta.py` makes `metadata.bin` from a ScreenScraper download of
+   your own.
 2. Flash your board's `<board>_frank-snes_A_BB.uf2`: hold BOOTSEL, plug in,
    copy the UF2 to the drive.
 
@@ -82,7 +91,7 @@ toolchain 14, CMake, Ninja and Python 3.
 
 ```
 git clone --recursive https://github.com/rh1tech/frank-snes
-./build.sh M2          # build-m2/m2_frank-snes.uf2; M2 M1 Z0 PC NA NB FZ FN OL AF
+./build.sh M2          # build-m2/m2_frank-snes.uf2; M2 M1 Z0 OP PB NA NB FZ FN OL AF
 ./build.sh M2 -uart    # the console on the UART (the native USB free for a USB host)
 ./flash.sh M2          # ~BOOT~ over the USB console, picotool; or copy the UF2 in BOOTSEL
 ./release.sh [A.BB]    # every board's UF2 and the card's zip in release/
@@ -167,6 +176,9 @@ RP2350 port
   freeware for personal use; commercial use needs its copyright holders'
   permission. The firmware is distributed free of charge, for non-commercial
   use.
+- As an exception to the GPL, section 7: our code may be combined with Snes9x
+  (`src/snes9x/`) and the result may be distributed, each part under its own
+  licence.
 - `fonts/` is Inter under the SIL Open Font License 1.1 (`fonts/OFL.txt`).
 - `frank-sdk` (the submodule) is MIT; its third-party code keeps its own
   licences, listed in its LICENSE.

@@ -1,15 +1,15 @@
 # frank-snes — Super Nintendo emulator for RP2350 boards (Snes9x, as murmsnes has it)
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# ./build.sh BOARD   (BOARD: M2 M1 Z0 PC NA NB FZ FN OL AF; FRANK_SDK may point at another frank-sdk)
+# ./build.sh BOARD   (BOARD: M2 M1 Z0 OP PB NA NB FZ FN OL AF; FRANK_SDK may point at another frank-sdk)
 # NA and NB (FRANK Next) are two chips; frank-snes runs on the master alone for now.
 cmake_minimum_required(VERSION 3.19)
 
-set(FRANK_BOARD "M2" CACHE STRING "Board: M2 M1 Z0 PC NA NB FZ FN OL AF")
-# Z0: the native port is the USB host, the console on the UART (GPIO 0/1)
+set(FRANK_BOARD "M2" CACHE STRING "Board: M2 M1 Z0 OP PB NA NB FZ FN OL AF")
+# Z0: both its USB ports are hosts, the console on the UART (GPIO 0/1)
 if(FRANK_BOARD STREQUAL "Z0")
     if(NOT DEFINED FRANK_USB_HOST)
-        set(FRANK_USB_HOST native CACHE STRING "USB host: native, pio, both or none")
+        set(FRANK_USB_HOST both CACHE STRING "USB host: native, pio, both or none")
     endif()
     if(NOT DEFINED FRANK_CONSOLE)
         set(FRANK_CONSOLE uart CACHE STRING "Console: usb, uart or none")
@@ -38,7 +38,7 @@ endif()
 if(FRANK_VIDEO_OUT STREQUAL "composite" OR FRANK_BOARD_ROLE STREQUAL "master")
     # composite is 504 MHz only (frank-sdk docs/gotchas/composite-504-only.md); so is the link
     add_compile_definitions(FRANK_CPU_MHZ=504 FRANK_VREG=VREG_VOLTAGE_1_65 SNES_CPU_SAFE=CPU_504 SNES_CPU_FIXED=1)
-elseif(SNES_VIDEO_BACKEND STREQUAL "pio")
+elseif(SNES_VIDEO_BACKEND STREQUAL "pio" AND NOT FRANK_VIDEO_OUT STREQUAL "vga")
     add_compile_definitions(FRANK_CPU_MHZ=378 FRANK_VREG=VREG_VOLTAGE_1_50 SNES_CPU_SAFE=CPU_378)
 else()
     add_compile_definitions(FRANK_CPU_MHZ=252 FRANK_VREG=VREG_VOLTAGE_1_10 SNES_CPU_SAFE=CPU_252)
@@ -176,4 +176,5 @@ endif()
 target_link_libraries(frank_snes frank_video frank_audio frank_input frank_storage ${SNES_LINK_LIBS})
 frank_firmware(frank_snes NAME frank-snes)
 # an 8 KB main stack: the SRAM is the arena's and the core's (murmsnes ran core 0 on 3 KB)
+frank_linker_fragments(frank_snes ${CMAKE_CURRENT_LIST_DIR}/ld)   # the code lent to the menus
 frank_linker_script(frank_snes STACK_KB 8)

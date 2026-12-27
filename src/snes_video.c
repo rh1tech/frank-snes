@@ -17,6 +17,7 @@
  */
 #include "snes_video.h"
 
+#include <stdio.h>
 #include <string.h>
 
 #include "app/settings.h"
@@ -30,13 +31,11 @@ extern uint8_t snes_arena[], snes_frame0[], snes_frame1[], snes_zbuf[], snes_sub
 extern uint8_t snes_game_mem[], snes_game_mem_end[];
 
 #define ROW_RING 4
-#define BAR ((FRANK_VIDEO_W - SNES_W) / 2)
 
 static uint8_t *const frames[2] = {snes_frame0, snes_frame1};
 static volatile int shown = -1, pending = -1;   /* frame indices; -1 none */
 static volatile int shown_voff, pending_voff;   /* the picture's first row on the screen */
 static volatile int shown_lines, pending_lines;
-static volatile uint8_t shown_bar, pending_bar;  /* the bars' palette entry: the frame's darkest */
 static int back;                                /* the frame being drawn */
 static uint32_t frames_taken_back;              /* posted, taken back unshown (snes_video_back_now) */
 static volatile bool ui_want, ui_on;            /* the menus' 640x480: asked for, shown */
@@ -49,18 +48,22 @@ static uint8_t rows[ROW_RING][FRANK_VIDEO_W] __attribute__((aligned(4)));
 
 /* ---- the output's callbacks (core 1, in the line interrupt) ---- */
 
-/* The SNES may use all 256 palette entries, so none is kept black for the
- * bars: each frame's darkest colour draws them (a game nearly always has a
- * black). */
+/* The SNES's 256 pixels over the line's 320, as a television shows them (4:3):
+ * every fourth twice. (No mixed pixels: a game may use all 256 colours.) */
 static const uint8_t *__not_in_flash_func(row_cb)(uint32_t y) {
     if (ui_on) return y < UI_H && !(hold_lower && y >= UI_H / 2) ? snes_arena + y * UI_W : NULL;
     const int f = shown;
     const int sy = (int)y - shown_voff;
     if (f < 0 || sy < 0 || sy >= shown_lines) return NULL;
     uint8_t *line = rows[y & (ROW_RING - 1)];
-    memset(line, shown_bar, BAR);
-    memcpy(line + BAR, frames[f] + sy * SNES_W, SNES_W);
-    memset(line + BAR + SNES_W, shown_bar, BAR);
+    const uint8_t *s = frames[f] + sy * SNES_W;
+    uint8_t *d = line;
+    for (int n = SNES_W / 4; n; n--, d += 5, s += 4) {
+        d[0] = s[0];
+        d[1] = s[1];
+        d[2] = s[2];
+        d[3] = d[4] = s[3];
+    }
     return line;
 }
 
@@ -90,7 +93,6 @@ static void __not_in_flash_func(vsync_cb)(void) {
     if (p >= 0) {
         shown_voff = pending_voff;
         shown_lines = pending_lines;
-        shown_bar = pending_bar;
         shown = p;
         shown_count++;
     }
@@ -104,7 +106,7 @@ static void core1_main(void) {
 }
 
 void snes_video_init(void) {
-    static uint8_t black[256][3];
+    static const uint8_t black[256][3];
     frank_video_init();
     frank_video_set_palette(&black[0][0], 3);
     frank_video_set_row_callback(row_cb);
@@ -169,12 +171,6 @@ void snes_video_post(int lines) {
     } else {
         memcpy(pal, pal_work, sizeof pal);
     }
-    int dark = 0, best = 3 * 256;
-    for (int i = 0; i < 256 && best; i++) {
-        const int l = pal[i][0] + pal[i][1] + pal[i][2];
-        if (l < best) best = l, dark = i;
-    }
-    pending_bar = (uint8_t)dark;
     uint32_t h = 2166136261u;
     for (int i = 0; i < 256 * 3; i++) h = (h ^ (&pal[0][0])[i]) * 16777619u;
     if (!h) h = 1;
@@ -229,6 +225,26 @@ uint32_t snes_video_frames(void) { return frank_video_frame_count(); }
 
 uint8_t *snes_video_arena(void) { return snes_arena; }
 
+/* PIO HDMI's 640x480 needs 27 KB of tables, more than the heap has: the core's
+ * drawing code, which nothing calls while the menus are shown, is lent
+ * (ld/frank_post_data.ld) and loaded again from flash when they close */
+extern uint8_t __emu_text_start__[], __emu_text_end__[];
+extern const uint8_t __emu_text_load__[];
+static bool code_lent;
+
+void *frank_video_hires_memory(size_t n) {
+    if (n > (size_t)(__emu_text_end__ - __emu_text_start__)) return NULL;
+    return __emu_text_start__;
+}
+
+static void code_back(void) {
+    if (!code_lent) return;
+    memcpy(__emu_text_start__, __emu_text_load__, (size_t)(__emu_text_end__ - __emu_text_start__));
+    __dsb();
+    __isb();
+    code_lent = false;
+}
+
 bool snes_video_set_ui(bool on) {
     if (on == ui_want) return true;
     /* black first: the frame of the change shows the other mode's rows */
@@ -239,12 +255,19 @@ bool snes_video_set_ui(bool on) {
     pal_hash = 0;           /* the game's palette sent again when it comes back */
     shown = pending = -1;   /* the game's frames are in the arena: gone either way */
     ui_want = on;
+    if (on && !strcmp(frank_video_backend(), "pio")) code_lent = true;
     if (!frank_video_set_mode(on ? UI_W : FRANK_VIDEO_W, on ? UI_H : FRANK_VIDEO_H)) {
         ui_want = !on;
+        if (on) code_back();
+        printf("menus: no 640x480 here\n");
         return false;
     }
     snes_video_set_crt(crt_mode, crt_strength);   /* the game's 320x240 only */
     snes_video_wait_vblank();   /* (the row callback follows at that vblank at the latest) */
+    if (!on && code_lent) {
+        snes_video_wait_vblank();   /* the driver is done with its tables */
+        code_back();
+    }
     return true;
 }
 

@@ -27,7 +27,7 @@ static void meta_init(void);
 static crc_ent_t *crcs;   /* PSRAM */
 static int ncrc;
 
-static uint32_t crc_tab[256];
+static uint32_t crc_tab[256] __attribute__((section(".psram_bss")));
 
 static void crc_table(void) {
     if (crc_tab[1]) return;

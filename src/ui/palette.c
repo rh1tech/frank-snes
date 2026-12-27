@@ -9,11 +9,11 @@
 #include "palette.h"
 #include "ui_hal.h"
 
-uint32_t pal_master[256];
-static uint32_t pal_out[256];
+uint32_t pal_master[256] UI_PSRAM_BSS;   /* PSRAM: menus only */
+static uint32_t pal_out[256] UI_PSRAM_BSS;
 
 /* sRGB <-> linear, 8-bit in, 12-bit linear */
-static uint16_t to_lin[256];
+static uint16_t to_lin[256] UI_PSRAM_BSS;
 static uint8_t from_lin[4096] UI_PSRAM_BSS;
 static int lin_ready;
 

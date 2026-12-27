@@ -20,7 +20,7 @@
 #pragma GCC push_options
 #pragma GCC optimize ("section-anchors")
 /* Every function defined below this point goes to .time_critical.cpuops */
-#define CPUOP __attribute__((section(".time_critical.cpuops")))
+#define CPUOP __attribute__((section(".emu_text.cpuops")))
 /* Handlers for opcodes this measurement says are effectively never executed
    (110 of 256 account for 0.054% of all execution across eight games) stay in
    flash. RAM here is the scarce resource: the hot handlers alone are 67 KB. */

@@ -139,7 +139,7 @@ static void apply_audio_out(void) {
 /* A game's own settings, /snes/overrides/<game>.ini (the settings file's
  * keys): for that game only. The settings as they were come back when it
  * is left, and nothing is saved while they are in force. */
-static settings_t set_before;
+static settings_t set_before __attribute__((section(".psram_bss")));   /* (menus only) */
 static bool overrides_on;
 
 static void overrides_apply(void) {
@@ -435,15 +435,16 @@ static void take_shot(void) {
     memset(shot, 0, SHOT_W * SHOT_H);
     memset(shot_rgb, 0, sizeof shot_rgb);
     if (!px) return;
-    static uint32_t count[256];
+    static uint32_t count[256] __attribute__((section(".psram_bss")));
     static uint8_t map[256];
     memset(count, 0, sizeof count);
     for (int i = 0; i < SNES_W * lines; i++) count[px[i]]++;
     shot_colors(count, map);
-    const int h = lines < SHOT_H ? lines : SHOT_H, w = SNES_W < SHOT_W ? SNES_W : SHOT_W;
-    const int top = (SHOT_H - h) / 2, left = (SHOT_W - w) / 2, sx = (SNES_W - w) / 2, sy = (lines - h) / 2;
+    const int h = lines < SHOT_H ? lines : SHOT_H;
+    const int top = (SHOT_H - h) / 2, sy = (lines - h) / 2;
     for (int y = 0; y < h; y++)
-        for (int x = 0; x < w; x++) shot[(top + y) * SHOT_W + left + x] = map[px[(sy + y) * SNES_W + sx + x]];
+        for (int x = 0; x < SHOT_W; x++)   /* as wide as on the screen */
+            shot[(top + y) * SHOT_W + x] = map[px[(sy + y) * SNES_W + x * SNES_W / SHOT_W]];
 }
 
 static void slot_path(char *p, size_t n, int slot, const char *ext) {

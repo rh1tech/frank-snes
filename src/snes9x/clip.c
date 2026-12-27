@@ -9,7 +9,7 @@
 /* Recomputed whenever the window registers change and on every line that uses
    them; on the Pico it belongs in RAM rather than XIP flash. */
 #if defined(PICO_ON_DEVICE) && !defined(SNES_SRAM_TIGHT)
-#define CLIP_HOT __attribute__((hot, section(".time_critical.clip")))
+#define CLIP_HOT __attribute__((hot, section(".emu_text.clip")))
 #else
 #define CLIP_HOT
 #endif

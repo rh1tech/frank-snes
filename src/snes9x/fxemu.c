@@ -12,7 +12,7 @@
  * XIP cache misses fetching instruction code from flash.  Each handler is
  * tiny (30-120 bytes) and the total fits easily into RP2350 SRAM. */
 #if defined(PICO_ON_DEVICE) && !defined(SNES_SRAM_TIGHT)
-#define FX_OP __attribute__((hot, section(".time_critical.fx_op")))
+#define FX_OP __attribute__((hot, section(".emu_text.fx_op")))
 #else
 #define FX_OP
 #endif
@@ -932,7 +932,7 @@ static void (*fx_opcode_table[1024])(void) =
 /* --- Execution loop --- */
 
 #ifdef PICO_ON_DEVICE
-#define FX_HOT __attribute__((hot, section(".time_critical.fx_run")))
+#define FX_HOT __attribute__((hot, section(".emu_text.fx_run")))
 #else
 #define FX_HOT
 #endif

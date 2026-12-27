@@ -83,7 +83,7 @@ typedef struct {
     uint8_t speed, c;
 } star_t;
 
-static star_t stars[N_STARS];
+static star_t stars[N_STARS] UI_PSRAM_BSS;
 static uint32_t rng = 0x2545F491u;
 
 static uint32_t rnd(void) {
