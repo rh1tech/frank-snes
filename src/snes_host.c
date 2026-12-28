@@ -171,7 +171,7 @@ bool snes_host_mouse_poll(void) {
         first |= !mouse_seen;
         mouse_seen = true;
         mouse_x += dx;
-        mouse_y += dy;
+        mouse_y -= dy;           /* frank-sdk: up is +, the SNES: down */
         mouse_buttons = b & 3;   /* left, right */
     }
     return first;
