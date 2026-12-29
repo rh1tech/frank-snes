@@ -577,6 +577,10 @@ uint8_t S9xGetAPUDSP()
    case APU_ENVX + 0x70:
    {
       int32_t eVal = SoundData.channels [reg >> 4].envx;
+      /* a voice whose sample has run out is at 0 on the chip; the mixer leaves the level it had then (Super Bomberman 3's
+       * sound program waits for the 0 before a new song, and the game for it) */
+      if (SoundData.channels [reg >> 4].state == SOUND_SILENT)
+         return 0;
       return (eVal > 0x7F) ? 0x7F : (eVal < 0 ? 0 : eVal);
    }
    default:

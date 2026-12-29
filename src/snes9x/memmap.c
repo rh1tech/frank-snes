@@ -602,7 +602,9 @@ void InitROM(bool Interleaved)
    else if (Settings.ForcePAL)
       Settings.PAL = true;
    else
-      Settings.PAL = !(Memory.ROMRegion == 13 || Memory.ROMRegion == 1 || Memory.ROMRegion == 0);
+      /* Europe, Australia, Asia: 2 to 12, 17 (Snes9x's own test). Anything else is a 60 Hz console: a patched dump may
+       * have any byte there (a Super Bomberman 3 with 0x75 ran at 50 Hz) */
+      Settings.PAL = (Memory.ROMRegion >= 2 && Memory.ROMRegion <= 12) || Memory.ROMRegion == 17;
 
    if (Settings.PAL)
    {

@@ -684,6 +684,41 @@ static void cmd_ranges(const char *a) {
                frank_dbg_420c[i][1] >> 8);
 }
 
+/* ~C regs~: where both processors are; ~C aram ADDR [N]~: the sound one's RAM */
+static void cmd_regs(const char *a) {
+    (void)a;
+    const SRegisters *r = &ICPU.Registers;
+    printf("cpu %02x:%04x a %04x x %04x y %04x s %04x d %04x db %02x p %04x, flags %lx, waiting %d; line %ld\n", r->PB,
+           (unsigned)(CPU.PC - CPU.PCBase) & 0xffff, r->A.W, r->X.W, r->Y.W, r->S.W, r->D.W, r->DB, r->P.W,
+           (unsigned long)CPU.Flags, CPU.WaitingForInterrupt, (long)CPU.V_Counter);
+    printf("stack:");
+    for (int i = 1; i <= 24; i++) printf(" %02x", S9xGetByte((r->S.W + i) & 0xffff));
+    printf("\napu %04x a %02x x %02x y %02x s %02x p %02x, running %d; to the cpu %02x %02x %02x %02x, from it %02x %02x %02x %02x\n",
+           (unsigned)(IAPU.PC - IAPU.RAM) & 0xffff, IAPU.Registers.YA.B.A, IAPU.Registers.X, IAPU.Registers.YA.B.Y, IAPU.Registers.S,
+           IAPU.Registers.P, IAPU.APUExecuting, APU.OutPorts[0], APU.OutPorts[1], APU.OutPorts[2], APU.OutPorts[3], IAPU.RAM[0xf4],
+           IAPU.RAM[0xf5], IAPU.RAM[0xf6], IAPU.RAM[0xf7]);
+}
+
+static void cmd_aram(const char *a) {
+    char *end;
+    const unsigned addr = (unsigned)strtoul(a, &end, 16);
+    int n = atoi(end);
+    if (n <= 0 || n > 256) n = 32;
+    for (int i = 0; i < n; i++) printf("%02x%s", IAPU.RAM[(addr + (unsigned)i) & 0xffff], i % 16 == 15 ? "\n" : " ");
+    printf("\n");
+}
+
+/* ~C dsp~: the sound chip's registers, its voices */
+static void cmd_dsp(const char *a) {
+    (void)a;
+    for (int i = 0; i < 128; i++) printf("%02x%s", APU.DSP[i], i % 16 == 15 ? "\n" : " ");
+    for (int i = 0; i < 8; i++) {
+        const Channel *c = &SoundData.channels[i];
+        printf("voice %d: state %d mode %d envx %ld to %d, rate %lu, sustain %d\n", i, c->state, c->mode, (long)c->envx, c->envx_target,
+               (unsigned long)c->env_error, c->sustain_level);
+    }
+}
+
 /* ~C peek ADDR [N]~: the SNES bus (24-bit hex address), N bytes */
 static void cmd_peek(const char *a) {
     char *end;
@@ -784,6 +819,9 @@ int main(void) {
     frank_console_add("hdmamask", cmd_hdmamask, "0|1: ended HDMA channels kept off on a $420C write (debugging)");
     frank_console_add("win", cmd_win, "0|1: the PPU's windows for every game (else SuperFX ones only)");
     frank_console_add("paldefer", cmd_paldefer, "0|1: a changed palette sent from the vertical blank (debugging)");
+    frank_console_add("regs", cmd_regs, "where the two processors are (debugging)");
+    frank_console_add("aram", cmd_aram, "ADDR [N]: N bytes of the sound RAM (hex address)");
+    frank_console_add("dsp", cmd_dsp, "the sound chip's registers and voices");
     frank_console_add("peek", cmd_peek, "ADDR [N]: N bytes of the SNES bus (hex address)");
     frank_console_add("ranges", cmd_ranges, "the last frame's drawn ranges, per-line $2105");
     frank_console_add("lines", cmd_lines, "[BG]: the BG's scroll on every 4th line of the last frame");
